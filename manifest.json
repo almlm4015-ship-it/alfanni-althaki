@@ -1,0 +1,11 @@
+{
+  "name": "الفني الذكي AI",
+  "short_name": "الفني الذكي",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#101827",
+  "description": "مساعد فني لتشخيص أعطال الأجهزة المنزلية"
+}

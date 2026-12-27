@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="الفني الذكي AI - مساعد فني لتشخيص أعطال الأجهزة المنزلية">
+<link rel="manifest" href="/manifest.json">
+<title>الفني الذكي AI</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#131f32;--line:#26364d;--text:#f4f7fb;--muted:#a8b6c9;--accent:#20c997;--accent2:#14b8a6}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101b2d,#080e18);font-family:Tahoma,Arial,sans-serif;color:var(--text);min-height:100vh}
+header{padding:26px 18px 20px;text-align:center;background:#101827;border-bottom:1px solid var(--line)}
+.logo{width:58px;height:58px;border-radius:18px;background:#173d43;display:grid;place-items:center;margin:0 auto 12px;font-size:29px}
+h1{font-size:25px;margin:0 0 8px}header p{margin:0;color:var(--muted);font-size:14px}
+main{width:min(760px,100%);margin:22px auto;padding:0 14px 40px}
+.card{background:rgba(19,31,50,.96);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:15px;box-shadow:0 12px 35px #0002}
+h2{font-size:18px;margin:0 0 15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;color:#d9e3f0;font-size:13px;margin:0 0 7px}
+input,select,textarea{width:100%;background:#0c1728;border:1px solid #30435d;border-radius:11px;color:white;padding:12px;font:inherit;font-size:14px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+textarea{min-height:115px;resize:vertical}
+.full{grid-column:1/-1}
+button{border:0;border-radius:12px;padding:13px 18px;font:inherit;font-weight:bold;cursor:pointer}
+.primary{background:var(--accent);color:#06251f;width:100%;margin-top:14px}
+.secondary{background:#26364d;color:#e9f1fb}
+button:disabled{opacity:.55;cursor:wait}
+.hint{font-size:12px;color:var(--muted);line-height:1.7;margin-top:10px}
+#status{font-size:13px;color:#f7d794;margin-top:12px;white-space:pre-wrap}
+#result{display:none;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+#result h2{margin-bottom:10px}
+footer{text-align:center;color:#8494aa;font-size:12px;padding:5px 18px 28px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.full{grid-column:auto}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">🔧</div>
+ <h1>الفني الذكي AI</h1>
+ <p>مساعد فني لتشخيص أعطال الأجهزة المنزلية خطوة بخطوة</p>
+</header>
+<main>
+ <section class="card">
+  <h2>بيانات الجهاز والعطل</h2>
+  <form id="diagnosisForm">
+   <div class="grid">
+    <div><label for="device">نوع الجهاز *</label><select id="device" required><option value="">اختر الجهاز</option><option>غسالة أوتوماتيك أمامية</option><option>غسالة فوق أوتوماتيك</option><option>غسالة نصف أوتوماتيك</option><option>ثلاجة</option><option>ديب فريزر</option><option>تكييف</option><option>غسالة أطباق</option><option>فرن أو بوتاجاز</option><option>سخان مياه</option><option>جهاز آخر</option></select></div>
+    <div><label for="brand">الماركة</label><input id="brand" placeholder="مثال: توشيبا، زانوسي، LG"></div>
+    <div><label for="model">رقم الموديل الأصلي</label><input id="model" placeholder="اكتبه كما على لوحة البيانات"></div>
+    <div><label for="code">كود الخطأ (إن وجد)</label><input id="code" placeholder="مثال: E21 أو F05"></div>
+    <div class="full"><label for="symptom">وصف العطل بالتفصيل *</label><textarea id="symptom" required placeholder="ماذا يحدث؟ متى يظهر العطل؟ هل يصدر صوتاً؟ هل يوجد تسريب أو رائحة؟ اذكر ما فحصته بالفعل."></textarea></div>
+   </div>
+   <button class="primary" id="submitBtn" type="submit">تشخيص العطل بالذكاء الاصطناعي</button>
+   <div id="status" role="status"></div>
+   <p class="hint">للحصول على تشخيص أدق، اكتب رقم الموديل كما هو على ملصق الجهاز. لا تلمس الأسلاك أو الأجزاء الكهربائية والجهاز موصول بالكهرباء.</p>
+  </form>
+ </section>
+ <section class="card" id="resultCard" aria-live="polite">
+  <h2>نتيجة التشخيص</h2>
+  <div id="result"></div>
+  <button class="secondary" id="copyBtn" type="button" style="margin-top:14px;display:none">نسخ نتيجة التشخيص</button>
+ </section>
+</main>
+<footer>الفني الذكي AI — أداة مساعدة للفني، ويجب تأكيد القياسات والفحص العملي قبل الإصلاح.</footer>
+<script>
+const form=document.getElementById('diagnosisForm');
+const btn=document.getElementById('submitBtn');
+const statusBox=document.getElementById('status');
+const result=document.getElementById('result');
+const copyBtn=document.getElementById('copyBtn');
+form.addEventListener('submit',async(e)=>{
+ e.preventDefault();
+ const payload={
+  device:document.getElementById('device').value,
+  brand:document.getElementById('brand').value.trim(),
+  model:document.getElementById('model').value.trim(),
+  code:document.getElementById('code').value.trim(),
+  symptom:document.getElementById('symptom').value.trim()
+ };
+ if(!payload.device||!payload.symptom){statusBox.textContent='من فضلك اختر نوع الجهاز واكتب وصف العطل.';return;}
+ btn.disabled=true;btn.textContent='جاري تحليل العطل...';statusBox.textContent='يرجى الانتظار، يتم إعداد التشخيص.';result.style.display='none';copyBtn.style.display='none';
+ try{
+  const response=await fetch('/.netlify/functions/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||'تعذر إكمال التشخيص. راجع إعدادات النشر ومفتاح API.');
+  result.textContent=data.answer||'لم يصل رد من خدمة التشخيص.';
+  result.style.display='block';copyBtn.style.display='inline-block';statusBox.textContent='تم استلام الرد. راجع خطوات السلامة قبل أي فحص.';
+ }catch(err){statusBox.textContent='حدث خطأ: '+err.message+'\nتأكد من نشر الموقع وإضافة GEMINI_API_KEY في إعدادات Netlify ثم إعادة النشر.';}
+ finally{btn.disabled=false;btn.textContent='تشخيص العطل بالذكاء الاصطناعي';}
+});
+copyBtn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(result.textContent);copyBtn.textContent='تم النسخ';setTimeout(()=>copyBtn.textContent='نسخ نتيجة التشخيص',1800);}catch(e){statusBox.textContent='تعذر النسخ تلقائياً؛ يمكنك تحديد النص ونسخه.';}});
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}
+</script>
+</body>
+</html>
